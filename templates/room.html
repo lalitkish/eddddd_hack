@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Hub - StudySquad AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="room-page-body">
+
+    <div class="floating-acc-btn" id="acc-btn">
+        <i data-feather="eye"></i>
+    </div>
+    <div class="acc-menu" id="acc-menu">
+        <h4>Accessibility Tools</h4>
+        <div class="acc-toggle">
+            <label>High Contrast</label>
+            <input type="checkbox" id="high-contrast-toggle" class="toggle-switch">
+        </div>
+        <div class="acc-toggle">
+            <label>Dyslexia Font</label>
+            <input type="checkbox" id="dyslexia-font-toggle" class="toggle-switch">
+        </div>
+        <hr>
+        <label class="acc-label">Font Size</label>
+        <div class="font-controls">
+            <button id="font-decrease">A-</button>
+            <button id="font-reset" class="active">A</button>
+            <button id="font-increase">A+</button>
+        </div>
+    </div>
+    <div id="app-container">
+        <header class="gradient-header">
+            <h1 id="room-name-display">Study Hub</h1>
+            <div class="tabs-nav">
+                <button class="tab-link active" data-tab="tab-chat"><i data-feather="message-square"></i> Study Group</button>
+                <button class="tab-link" data-tab="tab-helper"><i data-feather="help-circle"></i> Homework Helper</button>
+                <button class="tab-link" data-tab="tab-plan"><i data-feather="compass"></i> Course Plan</button>
+                <button class="tab-link" data-tab="tab-quiz"><i data-feather="check-square"></i> Quiz Center</button>
+                <button class="tab-link" data-tab="tab-careers"><i data-feather="briefcase"></i> Explore Careers</button>
+                <button class="tab-link" data-tab="tab-tutor"><i data-feather="users"></i> Find a Tutor</button>
+            </div>
+        </header>
+
+        <div class="tab-content-container">
+
+            <div id="tab-chat" class="tab-content active">
+                <div id="main-content">
+                    <div id="leaderboard-container">
+                        <h2>Leaderboard</h2>
+                        <ul id="leaderboard-list"></ul>
+                    </div>
+                    <div id="chat-container">
+                        <div id="messages"></div>
+                        <div id="input-area">
+                            <button id="voice-btn" class="chat-icon-btn"><i data-feather="mic"></i></button>
+                            <input type="text" id="message-input" placeholder="Type or click the mic to talk...">
+                            <button id="send-button" class="btn-gradient">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-helper" class="tab-content feature-tab">
+                <h2>Homework Helper</h2>
+                <p>Get step-by-step explanations for any concept.</p>
+                <textarea id="helper-prompt" placeholder="Type your question here... e.g., 'Explain the Krebs cycle'"></textarea>
+                <button id="helper-submit-btn" class="btn-gradient">Ask AI Helper</button>
+                <div class="file-upload-placeholder">
+                    <input type="file" id="file-upload" disabled>
+                    <label for="file-upload">Upload File (Coming Soon!)</label>
+                </div>
+                <div id="helper-response" class="ai-response-box">
+                    <button class="read-aloud-btn"><i data-feather="volume-2"></i></button>
+                    <div class="ai-response-content">Your explanation will appear here...</div>
+                </div>
+            </div>
+
+            <div id="tab-plan" class="tab-content feature-tab">
+                <h2>AI Course Planner</h2>
+                <p>Generate a custom learning plan with resources and videos.</p>
+                <div class="plan-inputs">
+                    <select id="plan-level">
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Master">Master</option>
+                    </select>
+                    <input type="text" id="plan-topic" placeholder="Enter topic (e.g., 'Black Holes')">
+                    <button id="plan-submit-btn" class="btn-gradient">Generate Plan</button>
+                </div>
+                <div id="plan-response" class="ai-response-box">
+                    <button class="read-aloud-btn"><i data-feather="volume-2"></i></button>
+                    <div class="ai-response-content">Your course plan will appear here...</div>
+                </div>
+            </div>
+
+            <div id="tab-quiz" class="tab-content feature-tab">
+                <h2>Quiz Center</h2>
+                <p>Generate a quiz for the *whole group* to compete!</p>
+                <input type="text" id="quiz-topic" placeholder="Enter quiz topic (e.g., 'Solar System')">
+                <button id="quiz-submit-btn" class="btn-gradient">Start Group Quiz</button>
+                <p id="quiz-status-message"></p>
+                <div class="quiz-info">
+                    <i data-feather="info"></i>
+                    <span>This will post a multiple-choice question in the <b>Study Group</b> chat tab. The first person to type the correct answer (e.G., "A") gets a point!</span>
+                </div>
+            </div>
+
+            <div id="tab-careers" class="tab-content feature-tab">
+                <h2>AI Career Explorer</h2>
+                <p>Discover career paths, required skills, and the value of mentorship for this subject.</p>
+                <button id="career-submit-btn" class="btn-gradient">Explore Careers in <span id="career-topic">...</span></button>
+                <div id="career-response" class="ai-response-box">
+                    <button class="read-aloud-btn"><i data-feather="volume-2"></i></button>
+                    <div class="ai-response-content">Your career report will appear here...</div>
+                </div>
+            </div>
+
+            <div id="tab-tutor" class="tab-content feature-tab">
+                <h2>Find a Peer Tutor</h2>
+                <p>Connect with other students, schedule sessions, and get 1-on-1 help.</p>
+                <div class="tutor-list">
+                    <div class="tutor-card">
+                        <img src="https://avatar.iran.liara.run/public/boy?username=Lalit" alt="Tutor avatar">
+                        <div class="tutor-info">
+                            <h3>Lalit P.</h3>
+                            <div class="tutor-subject">Astronomy, Physics</div>
+                            <div class="tutor-rating">
+                                <span>★★★★☆</span> (4.8 / 5.0)
+                            </div>
+                        </div>
+                        <div class="tutor-actions">
+                            <button class="btn-gradient">Schedule</button>
+                        </div>
+                    </div>
+                    <div class="tutor-card">
+                        <img src="https://avatar.iran.liara.run/public/girl?username=Sarah" alt="Tutor avatar">
+                        <div class="tutor-info">
+                            <h3>Sarah J.</h3>
+                            <div class="tutor-subject">Cybersecurity, CompSci</div>
+                            <div class="tutor-rating">
+                                <span>★★★★★</span> (5.0 / 5.0)
+                            </div>
+                        </div>
+                        <div class="tutor-actions">
+                            <button class="btn-gradient">Schedule</button>
+                        </div>
+                    </div>
+                    <div class="tutor-card">
+                        <img src="https://avatar.iran.liara.run/public/boy?username=Mike" alt="Tutor avatar">
+                        <div class="tutor-info">
+                            <h3>Mike W.</h3>
+                            <div class="tutor-subject">Algebra, Chemistry</div>
+                            <div class="tutor-rating">
+                                <span>★★★★☆</span> (4.7 / 5.0)
+                            </div>
+                        </div>
+                        <div class="tutor-actions">
+                            <button class="btn-gradient">Schedule</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+        // Run Feather Icons
+        feather.replace();
+    </script>
+</body>
+</html>

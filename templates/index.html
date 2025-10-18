@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Room</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div id="login-container" class="container">
+        <h1>Welcome to StudySquad AI</h1>
+        <p>Enter your name, then pick a subject to join!</p>
+        
+        <input type="text" id="username-input" placeholder="Enter your name...">
+
+        <h2>Choose a Subject</h2>
+        <div id="subject-grid">
+            <button class="subject-btn" data-room="Biology">🧬 Biology</button>
+            <button class="subject-btn" data-room="Astronomy">🔭 Astronomy</button>
+            <button class="subject-btn" data-room="Algebra">🧮 Algebra</button>
+            <button class="subject-btn" data-room="Cybersecurity">🔒 Cybersecurity</button>
+            <button class="subject-btn" data-room="History">🏛️ History</button>
+            <button class="subject-btn" data-room="Chemistry">🧪 Chemistry</button>
+            <button class="subject-btn" data-room="Literature">📚 Literature</button>
+            <button class="subject-btn" data-room="Physics">🍎 Physics</button>
+            <button class="subject-btn" data-room="Computer Science">💻 CompSci</button>
+            <button class="subject-btn" data-room="Geography">🌍 Geography</button>
+            <button class="subject-btn" data-room="Art History">🎨 Art History</button>
+            <button class="subject-btn" data-room="Psychology">🧠 Psychology</button>
+        </div>
+    </div>
+
+    <div id="app-container" class="container" style="display: none;">
+        
+        <header>
+            <h1 id="room-name-display"></h1>
+            <div class="instructions">
+                <p><b>Commands:</b></p>
+                <p><code>/ai [your question]</code> - Ask the AI helper.</p>
+                <p><code>/quiz [topic]</code> - Start a quiz for the room.</p>
+                <p><code>/findvideos [topic]</code> - Get helpful YouTube links.</p>
+            </div>
+        </header>
+
+        <div id="main-content">
+            <div id="leaderboard-container">
+                <h2>Leaderboard</h2>
+                <ul id="leaderboard-list">
+                    </ul>
+            </div>
+
+            <div id="chat-container">
+                <div id="messages">
+                    </div>
+                <div id="input-area">
+                    <input type="text" id="message-input" placeholder="Type a message or command...">
+                    <button id="send-button">Send</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - StudySquad AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="dashboard-page-body">
+
+    <div class="dashboard-container">
+        <header class="dashboard-header gradient-header">
+            <h1 id="welcome-header">Hi, Welcome!</h1>
+            <p>Choose a subject to get started or use one of the study tools.</p>
+        </header>
+
+        <div class="tools-section">
+            <div class="pomodoro-timer">
+                <h3>Pomodoro Timer</h3>
+                <div class="pomodoro-input-group">
+                    <label for="pomodoro-minutes">Set Minutes:</label>
+                    <input type="number" id="pomodoro-minutes" value="25" min="1">
+                </div>
+                <div id="pomodoro-display">25:00</div>
+                <div classs="pomodoro-buttons">
+                    <button id="pomodoro-start" class="btn-gradient">Start</button>
+                    <button id="pomodoro-pause">Pause</button>
+                    <button id="pomodoro-reset">Reset</button>
+                </div>
+            </div>
+            
+            <div class="study-planner">
+                <h3>Study Planner</h3>
+                <p>Organize your week and stay on track.</p>
+                <div id="planner-goal-display">
+                    Your #1 goal will appear here...
+                </div>
+                <a href="/planner" id="planner-button" class="btn-gradient">Open Full Planner</a>
+            </div>
+        </div>
+
+        <div class="courses-header">
+            <h2>Choose a Subject</h2>
+        </div>
+        <div id="subject-grid">
+            <div class="subject-card" data-room="Biology">🧬<span>Biology</span></div>
+            <div class="subject-card" data-room="Astronomy">🔭<span>Astronomy</span></div>
+            <div class="subject-card" data-room="Algebra">🧮<span>Algebra</span></div>
+            <div class="subject-card" data-room="Cybersecurity">🔒<span>Cybersecurity</span></div>
+            <div class="subject-card" data-room="History">🏛️<span>History</span></div>
+            <div class="subject-card" data-room="Chemistry">🧪<span>Chemistry</span></div>
+            <div class="subject-card" data-room="Literature">📚<span>Literature</span></div>
+            <div class="subject-card" data-room="Physics">🍎<span>Physics</span></div>
+            <div class="subject-card" data-room="Computer Science">💻<span>CompSci</span></div>
+            <div class="subject-card" data-room="Geography">🌍<span>Geography</span></div>
+            <div class="subject-card" data-room="Art History">🎨<span>Art History</span></div>
+            <div class="subject-card" data-room="Psychology">🧠<span>Psychology</span></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const username = localStorage.getItem('studySquadUsername');
+            if (username) {
+                document.getElementById('welcome-header').textContent = `Hi ${username}, Welcome!`;
+            }
+
+            // --- Subject Card Navigation ---
+            document.querySelectorAll('.subject-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const subject = card.dataset.room;
+                    localStorage.setItem('studySquadSubject', subject);
+                    window.location.href = '/room';
+                });
+            });
+
+            // --- Pomodoro Timer Logic ---
+            let timerInterval;
+            let totalSeconds = 25 * 60;
+            let isRunning = false;
+            
+            const display = document.getElementById('pomodoro-display');
+            const startBtn = document.getElementById('pomodoro-start');
+            const pauseBtn = document.getElementById('pomodoro-pause');
+            const resetBtn = document.getElementById('pomodoro-reset');
+            const minutesInput = document.getElementById('pomodoro-minutes');
+
+            function updateDisplay() {
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function startTimer() {
+                if (isRunning) return;
+                if (totalSeconds <= 0) resetTimer();
+                isRunning = true;
+                timerInterval = setInterval(() => {
+                    totalSeconds--;
+                    updateDisplay();
+                    if (totalSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        alert("Pomodoro session finished! Time for a break.");
+                        isRunning = false;
+                    }
+                }, 1000);
+            }
+
+            function pauseTimer() {
+                isRunning = false;
+                clearInterval(timerInterval);
+            }
+
+            function resetTimer() {
+                isRunning = false;
+                clearInterval(timerInterval);
+                const customMinutes = parseInt(minutesInput.value, 10) || 25;
+                totalSeconds = customMinutes * 60;
+                updateDisplay();
+            }
+
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            
+            minutesInput.addEventListener('change', () => {
+                if (!isRunning) resetTimer();
+            });
+            
+            resetTimer(); // Set initial time
+
+            // --- Load Mini Planner Goal ---
+            const goalDisplay = document.getElementById('planner-goal-display');
+            const savedGoal = localStorage.getItem('studyPlanner-WeeklyGoal');
+            if (savedGoal) {
+                goalDisplay.textContent = savedGoal;
+            } else {
+                goalDisplay.textContent = "Click 'Open Full Planner' to set your goal!";
+            }
+        });
+    </script>
+</body>
+</html>

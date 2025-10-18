@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - StudySquad AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="login-page-body">
+
+    <div class="login-container">
+        <h1>Welcome to StudySquad AI</h1>
+        <p>Your AI-powered learning companion.</p>
+        
+        <form id="login-form">
+            <div class="input-group">
+                <label for="username-input">What should we call you?</label>
+                <input type="text" id="username-input" placeholder="Enter your name..." required>
+            </div>
+            <div class="input-group">
+                <label for="age-input">What's your age?</label>
+                <input type="number" id="age-input" placeholder="Enter your age..." required>
+            </div>
+            <button type="submit" id="login-button">Let's Go!</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault(); // Stop the form from submitting normally
+            
+            const username = document.getElementById('username-input').value;
+            const age = document.getElementById('age-input').value;
+
+            // Save info to browser's local storage
+            localStorage.setItem('studySquadUsername', username);
+            localStorage.setItem('studySquadAge', age);
+
+            // Redirect to the subject dashboard
+            window.location.href = '/subjects';
+        });
+    </script>
+</body>
+</html>

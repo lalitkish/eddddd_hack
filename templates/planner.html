@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Planner - StudySquad AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="planner-page-body">
+
+    <div class="planner-container">
+        <header class="planner-header gradient-header">
+            <h1>My Weekly Planner</h1>
+            <p>Plan your week, add tasks, and check them off as you go.</p>
+            <a href="/subjects" class="back-link"><i data-feather="arrow-left"></i> Back to Dashboard</a>
+        </header>
+
+        <div class="weekly-goal-section">
+            <h2>This Week's #1 Goal:</h2>
+            <input type="text" id="weekly-goal-input" placeholder="e.g., 'Pass my cybersecurity mid-term...'">
+            <button id="weekly-goal-save" class="btn-gradient">Save Goal</button>
+        </div>
+
+        <div class="calendar-grid">
+            <div class="day-card" id="day-Monday">
+                <div class="day-header">Monday</div>
+                <ul class="task-list"></ul>
+                <div class="task-input-group">
+                    <input type="text" class="task-input" placeholder="Add a task...">
+                    <button class="add-task-btn"><i data-feather="plus"></i></button>
+                </div>
+            </div>
+            <div class="day-card" id="day-Tuesday">
+                <div class="day-header">Tuesday</div>
+                <ul class="task-list"></ul>
+                <div class="task-input-group">
+                    <input type="text" class="task-input" placeholder="Add a task...">
+                    <button class="add-task-btn"><i data-feather="plus"></i></button>
+                </div>
+            </div>
+            <div class="day-card" id="day-Wednesday">
+                <div class="day-header">Wednesday</div>
+                <ul class="task-list"></ul>
+                <div class="task-input-group">
+                    <input type="text" class="task-input" placeholder="Add a task...">
+                    <button class="add-task-btn"><i data-feather="plus"></i></button>
+                </div>
+            </div>
+            <div class="day-card" id="day-Thursday">
+                <div class="day-header">Thursday</div>
+                <ul class="task-list"></ul>
+                <div class="task-input-group">
+                    <input type="text" class="task-input" placeholder="Add a task...">
+                    <button class="add-task-btn"><i data-feather="plus"></i></button>
+                </div>
+            </div>
+            <div class="day-card" id="day-Friday">
+                <div class="day-header">Friday</div>
+                <ul class="task-list"></ul>
+                <div class="task-input-group">
+                    <input type="text" class="task-input" placeholder="Add a task...">
+                    <button class="add-task-btn"><i data-feather="plus"></i></button>
+                </div>
+            </div>
+            <div class="day-card" id="day-Saturday">
+                <div class="day-header">Saturday</div>
+                <ul class="task-list"></ul>
+                <div class="task-input-group">
+                    <input type="text" class="task-input" placeholder="Add a task...">
+                    <button class="add-task-btn"><i data-feather="plus"></i></button>
+                </div>
+            </div>
+            <div class="day-card" id="day-Sunday">
+                <div class="day-header">Sunday</div>
+                <ul class="task-list"></ul>
+                <div class="task-input-group">
+                    <input type="text" class="task-input" placeholder="Add a task...">
+                    <button class="add-task-btn"><i data-feather="plus"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY_TASKS = 'studyPlanner-Tasks';
+            const STORAGE_KEY_GOAL = 'studyPlanner-WeeklyGoal';
+            
+            // --- Load All Saved Data ---
+            let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY_TASKS)) || {};
+            let weeklyGoal = localStorage.getItem(STORAGE_KEY_GOAL) || '';
+
+            const goalInput = document.getElementById('weekly-goal-input');
+            const goalSaveBtn = document.getElementById('weekly-goal-save');
+            
+            // Load goal
+            goalInput.value = weeklyGoal;
+
+            // Save goal
+            goalSaveBtn.addEventListener('click', () => {
+                weeklyGoal = goalInput.value;
+                localStorage.setItem(STORAGE_KEY_GOAL, weeklyGoal);
+                goalSaveBtn.textContent = 'Saved!';
+                setTimeout(() => { goalSaveBtn.textContent = 'Save Goal'; }, 1500);
+            });
+
+            // --- Task Logic ---
+            function saveTasks() {
+                localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
+            }
+
+            function renderTask(dayId, taskText, isDone) {
+                const taskList = document.querySelector(`#${dayId} .task-list`);
+                const li = document.createElement('li');
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = isDone;
+                if (isDone) {
+                    li.classList.add('task-done');
+                }
+                
+                const span = document.createElement('span');
+                span.textContent = taskText;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.innerHTML = '&times;';
+                
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(deleteBtn);
+                taskList.appendChild(li);
+
+                // --- Task Event Listeners ---
+                // Checkbox
+                checkbox.addEventListener('change', () => {
+                    const taskIndex = tasks[dayId].findIndex(t => t.text === taskText);
+                    if (taskIndex > -1) {
+                        tasks[dayId][taskIndex].done = checkbox.checked;
+                        li.classList.toggle('task-done');
+                        saveTasks();
+                    }
+                });
+
+                // Delete
+                deleteBtn.addEventListener('click', () => {
+                    tasks[dayId] = tasks[dayId].filter(t => t.text !== taskText);
+                    saveTasks();
+                    li.remove();
+                });
+            }
+
+            function loadAllTasks() {
+                for (const dayId in tasks) {
+                    tasks[dayId].forEach(task => {
+                        renderTask(dayId, task.text, task.done);
+                    });
+                }
+            }
+
+            // --- Add Task Event Handlers ---
+            document.querySelectorAll('.add-task-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const dayCard = btn.closest('.day-card');
+                    const dayId = dayCard.id;
+                    const input = dayCard.querySelector('.task-input');
+                    const taskText = input.value.trim();
+
+                    if (taskText) {
+                        if (!tasks[dayId]) {
+                            tasks[dayId] = [];
+                        }
+                        tasks[dayId].push({ text: taskText, done: false });
+                        saveTasks();
+                        renderTask(dayId, taskText, false);
+                        input.value = '';
+                    }
+                });
+            });
+
+            // Load everything on page start
+            loadAllTasks();
+        });
+
+        // Run Feather Icons
+        feather.replace();
+    </script>
+</body>
+</html>
